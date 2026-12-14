@@ -30,7 +30,7 @@ Nothing can log in until you create an administrator. The command asks for a nam
 and a password, so it needs a terminal:
 
 ```shell
-docker compose exec -u app app sprogloco app:create-admin
+docker exec -it -u app sprogloco sprogloco app:create-admin
 ```
 
 Then open the app, sign in, and create the rest of the accounts from **Users** in the sidebar.
@@ -59,6 +59,26 @@ image (see `.env.docker` for the full list). The ones you are likely to set:
 | `SERVER_PORT`             | `8000`                  | The port inside the container.                             |
 | `SERVER_SHUTDOWN_TIMEOUT` | `130`                   | Seconds to let a running translation finish when stopping. |
 | `LOG_LEVEL`               | `info`                  | `error`, `warn`, `info`, `debug` or `trace`.               |
+| `TRUSTED_PROXIES`         | none                    | The HTTPS proxy in front of the container. See below.      |
+
+### Behind an HTTPS proxy
+
+When a reverse proxy terminates HTTPS in front of the container, SprogLoco must know the request
+came in over HTTPS, or every redirect points to `http://` and the browser stops after signing in.
+
+1. The proxy sends `X-Forwarded-Proto`. Traefik and Caddy do on their own. nginx needs
+   `proxy_set_header X-Forwarded-Proto $scheme;`, and Apache needs these in the HTTPS virtual host:
+
+   ```apache
+   ProxyPreserveHost On
+   RequestHeader set X-Forwarded-Proto "https"
+   ```
+
+2. `TRUSTED_PROXIES` lists the address the proxy connects from, as the container sees it: an
+   address, a network such as `172.16.0.0/12` for Docker's default networks, or `*` for whichever
+   proxy connects. Use `*` only when nothing but the proxy can reach the container's port (publish
+   it as `-p 127.0.0.1:8000:8000`), or anyone could fake their IP address to slip past the login
+   rate limit.
 
 
 

@@ -7,6 +7,8 @@ services:
         environment:
             # The URL SprogLoco is reached at, behind your proxy.
             APP_URL: http://localhost:8000
+            # The address your proxy connects from, so redirects stay on https://.
+            # TRUSTED_PROXIES: 172.16.0.0/12
         volumes:
             # The database, the saved audio and the encryption key all live here.
             - sprogloco:/app/storage

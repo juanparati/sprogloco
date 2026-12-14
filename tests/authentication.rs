@@ -2,6 +2,12 @@ use app::http::handlers::texts;
 use app::models::User;
 use laravel::testing::prelude::*;
 
+fn app_behind_a_proxy() -> Application {
+    app::testing::configure()
+        .with_env("TRUSTED_PROXIES", "10.0.0.0/8")
+        .create()
+}
+
 #[laravel::test]
 async fn the_login_screen_can_be_rendered(app: Application) {
     app.get("/login").await.assert_ok();
@@ -72,6 +78,24 @@ async fn login_attempts_are_rate_limited(app: Application) -> laravel::Result<()
         .assert_too_many_requests();
 
     Ok(())
+}
+
+#[laravel::test(app = app_behind_a_proxy)]
+async fn redirects_keep_https_behind_a_trusted_proxy(app: Application) {
+    app.get("/texts")
+        .with_ip([10, 0, 0, 1])
+        .header("x-forwarded-proto", "https")
+        .await
+        .assert_redirect_to("https://localhost/login");
+}
+
+#[laravel::test(app = app_behind_a_proxy)]
+async fn other_addresses_can_not_claim_https(app: Application) {
+    app.get("/texts")
+        .with_ip([203, 0, 113, 7])
+        .header("x-forwarded-proto", "https")
+        .await
+        .assert_redirect_to("http://localhost/login");
 }
 
 #[laravel::test]

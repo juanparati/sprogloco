@@ -2,6 +2,7 @@ use laravel::cookie::EncryptCookies;
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
+use crate::config::proxies::Proxies;
 use crate::http::middleware::{HandleInertiaRequests, handle_appearance};
 use crate::models::User;
 use crate::routes;
@@ -29,7 +30,11 @@ pub fn configure() -> ApplicationBuilder {
             // API keys typed on the AI settings page must not be copied into the session.
             errors.dont_flash(["keys"]);
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
+            // Behind a proxy that terminates HTTPS, redirects would otherwise point at http://,
+            // which the browser refuses to follow from an https page.
+            middleware.trust_proxies(&config.section::<Proxies>().trusted);
+
             // The browser reads these cookies to apply the theme before the page renders.
             middleware.replace(EncryptCookies::except(["appearance", "sidebar_state"]));
 
