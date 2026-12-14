@@ -1,0 +1,7 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="smile">
+<rect width="40" height="40" fill="white"/>
+<path d="M10 14.5C12 18.5 15.5 19.5 18 19.5Q20 19.5 20 21.5Q20 19.5 22 19.5C24.5 19.5 28 18.5 30 14.5" fill="none" stroke="black" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</mask>
+<path d="M10 4h20a7 7 0 0 1 7 7v12a7 7 0 0 1-7 7H18l-8 7v-7a7 7 0 0 1-7-7V11a7 7 0 0 1 7-7Z" fill="#C8102E" mask="url(#smile)"/>
+</svg>

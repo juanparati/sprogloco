@@ -1,0 +1,19 @@
+services:
+    app:
+        image: ghcr.io/juanparati/sprogloco:latest
+        restart: unless-stopped
+        ports:
+            - '8000:8000'
+        environment:
+            # The URL SprogLoco is reached at, behind your proxy.
+            APP_URL: http://localhost:8000
+        volumes:
+            # The database, the saved audio and the encryption key all live here.
+            - sprogloco:/app/storage
+        # A translation may run for two minutes. The server waits up to 130 seconds for
+        # one to finish when stopping, so Docker must wait longer than that before
+        # killing it.
+        stop_grace_period: 140s
+
+volumes:
+    sprogloco:
